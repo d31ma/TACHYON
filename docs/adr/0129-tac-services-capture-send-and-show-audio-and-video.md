@@ -221,6 +221,11 @@ such a page got no track events at all, although the tracks arrived.
   calls its `closed` hooks; Media ends the connection's remote tracks with
   `MediaTrackEnded` through that reply and then forgets the reply, so a closed
   connection keeps nothing.
+- `MediaAudioBlocked` goes the same way. When the browser refuses to play a
+  remote audio track (no user action yet), Media tells the reply of that
+  track's connection, so a listen-only page can show the control that calls
+  `resumeAudio`. Only the first blocked track is told, as before, and
+  `resumeAudio` plays every blocked track again.
 - Evidence: the listen-only case of `scripts/media-calls-browser-test.mjs`
   opens a connection, answers an offer of one audio and one video track with
   `Peers.answer`, makes no Media call, and gets `MediaTrackArrived` for both
@@ -228,4 +233,6 @@ such a page got no track events at all, although the tracks arrived.
 - `compiler::page_media_tests::a_page_that_never_calls_media_gets_the_tracks_of_a_connection_it_opened`:
   with fake WebRTC objects, a connection's `opened` hook carries the opener's
   reply, a `track` event before any Media call reaches that reply, and
-  closing the connection ends the track and leaves no reply behind.
+  closing the connection ends the track and leaves no reply behind; a
+  blocked remote audio track on a listen-only connection gives that reply
+  `MediaAudioBlocked`.
